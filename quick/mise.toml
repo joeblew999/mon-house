@@ -22,13 +22,13 @@ node                   = "latest"       # required by wrangler
 "npm:wrangler" = "latest"    # Cloudflare Workers CLI
 "fnox" = "latest"      # secret retrieval (used by cf:token-check via shared mise-tasks)
 "github:nushell/nushell" = "latest"  # required by .github v0.10.0+ (all shared mise-tasks are nu)
-"cargo:worker-build"   = "0.8.1"     # workers-rs WASM bundler — used by quick-compiler/
-"cargo:cargo-leptos"   = "0.2"       # leptos compound build (SSR Worker + hydrate browser)
+"cargo:worker-build"   = "latest"     # workers-rs WASM bundler — used by quick-compiler/
+"cargo:cargo-leptos"   = "latest"       # leptos compound build (SSR Worker + hydrate browser)
 # WASM toolchain for the browser/Tauri build of the Rust core (cli/).
 # Versions MUST match between the cargo crate (cli/Cargo.toml `wasm-bindgen`)
 # and the bindgen CLI here — bindgen errors loudly on mismatch.
-"cargo:wasm-bindgen-cli" = "0.2.120" # JS interop glue generator (must match workspace-locked wasm-bindgen)
-"aqua:WebAssembly/binaryen" = "121"  # wasm-opt — size optimisation (-Oz)
+"cargo:wasm-bindgen-cli" = "latest" # JS interop glue generator (must match workspace-locked wasm-bindgen)
+"aqua:WebAssembly/binaryen" = "latest"  # wasm-opt — size optimisation (-Oz)
 # watchexec removed — quick-tool watch (notify crate) handles file watching natively
 # uv removed — Python scripts (scripts/fonts.py, scripts/translate_markdown.py) removed;
 #              all functionality is now in the Rust CLI (cli/)
@@ -79,7 +79,7 @@ QUICK_DATA_DIR      = "data"
 QUICK_TEMPLATE_FILE = "TEMPLATE.md"
 
 QUICK_GWFH_API      = "https://gwfh.mranftl.com/api/fonts"
-QUICK_WEIGHTS       = "400,700"
+QUICK_WEIGHTS       = "latest"
 
 # ── Translation backend ───────────────────────────────────────────────────────
 # Default: route translations through the live CF Worker, which uses the
