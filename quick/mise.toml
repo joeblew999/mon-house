@@ -15,14 +15,13 @@ idiomatic_version_file_enable_tools = ["rust"]
 # prove:secrets|access-policy|deployed — those assume D1, templated wrangler.toml,
 # and the full secrets-mapping flow. quick/ deploys with a single ANTHROPIC_API_KEY
 # secret and a static wrangler.toml.
-includes = ["git::https://github.com/joeblew999/.github.git//mise-tasks?ref=v0.20.0"]
 
 [tools]
 typst                  = "latest"
-node                   = "24.19.0"       # required by wrangler
-"npm:wrangler"         = "4.87.0"    # Cloudflare Workers CLI
-"github:jdx/fnox"      = "1.23"      # secret retrieval (used by cf:token-check via shared mise-tasks)
-"github:nushell/nushell" = "0.112"  # required by .github v0.10.0+ (all shared mise-tasks are nu)
+node                   = "latest"       # required by wrangler
+"npm:wrangler" = "latest"    # Cloudflare Workers CLI
+"fnox" = "latest"      # secret retrieval (used by cf:token-check via shared mise-tasks)
+"github:nushell/nushell" = "latest"  # required by .github v0.10.0+ (all shared mise-tasks are nu)
 "cargo:worker-build"   = "0.8.1"     # workers-rs WASM bundler — used by quick-compiler/
 "cargo:cargo-leptos"   = "0.2"       # leptos compound build (SSR Worker + hydrate browser)
 # WASM toolchain for the browser/Tauri build of the Rust core (cli/).
@@ -334,32 +333,11 @@ depends = ["1-install"]
 dir = "{{env.CF_WORKER_DIR}}"
 run = "npm run build"
 
-[tasks."10-deploy"]
-description = "Full deploy: vite build + wrangler deploy. Validates CF token first."
-depends = ["cf:token-check"]
-dir = "{{env.CF_WORKER_DIR}}"
-# fnox exec injects CLOUDFLARE_API_TOKEN from the OS keychain into the child
-# process env. Without it, wrangler errors with 'Failed to fetch auth token'
-# in non-interactive shells (cf:token-check only validates, doesn't export).
-run = "fnox exec -- npm run deploy"
-
-[tasks."10b-redeploy"]
-description = "Re-deploy without rebuilding (fast iteration after wrangler.toml/secret changes)"
-depends = ["cf:token-check"]
-dir = "{{env.CF_WORKER_DIR}}"
-run = "fnox exec -- wrangler deploy"
-
 [tasks.dev]
 description = "Run cf/ locally: Vite dev server + miniflare Worker. AI binding calls real CF via remote=true in wrangler.toml."
 dir = "{{env.CF_WORKER_DIR}}"
 # fnox exec because remote=true bindings (AI, R2) need a CF token to proxy.
 run = "fnox exec -- npm run dev"
-
-[tasks.tail]
-description = "Tail live logs from the deployed Worker"
-depends = ["cf:token-check"]
-dir = "{{env.CF_WORKER_DIR}}"
-run = "fnox exec -- wrangler tail"
 
 [tasks.whoami]
 description = "Show current Cloudflare auth identity"
@@ -395,31 +373,6 @@ echo -n "  gzipped: " && gzip -c build/index_bg.wasm | wc -c
 description = "Run quick-compiler locally with wrangler dev"
 run = "cd crates/quick-compiler && fnox exec -- wrangler dev"
 
-[tasks."worker:deploy"]
-description = "Deploy quick-compiler to Cloudflare"
-depends = ["cf:token-check"]
-run = "cd crates/quick-compiler && fnox exec -- wrangler deploy"
-
-[tasks."worker:tail"]
-description = "Tail logs from deployed quick-compiler"
-depends = ["cf:token-check"]
-run = "cd crates/quick-compiler && fnox exec -- wrangler tail"
-
 [tasks."worker:health"]
 description = "Curl GET /health on the deployed quick-compiler"
 run = "curl -sf https://quick-compiler.gedw99.workers.dev/health && echo"
-
-[tasks."prove:bindings"]
-# Project-local override of the shared library task: wrangler.toml lives at
-# quick/cf/, not quick/, so we run the dry-run from inside cf/. Other
-# prove:* tasks (secrets/access-policy/deployed) don't apply — quick/ uses
-# only ANTHROPIC_API_KEY, no CF Access, no D1.
-description = "Confirm the deployed Worker's bindings via wrangler --dry-run (no upload)"
-depends = ["cf:token-check"]
-dir = "{{env.CF_WORKER_DIR}}"
-run = "fnox exec -- wrangler deploy --dry-run --outdir /tmp/quick-dryrun 2>&1 | grep -E '^Binding|^Total Upload|env\\.|^\\s+env\\.' | head -20"
-
-[tasks."prove:all"]
-description = "Run all applicable prove:* checks. quick/ has no CF Access / fnox / D1, so only prove:bindings runs."
-depends = ["prove:bindings"]
-run = "echo '✓ all checks passed.'"
