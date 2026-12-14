@@ -1,0 +1,10 @@
+# mon-house: the secrets this repo uses, and only these.
+# fnox resolves them at run time (`fnox exec`, `fnox get`); providers are
+# defined in ~/.config/fnox/config.toml. Values never live in this repo.
+# A secret not listed here is not available to this repo.
+
+[secrets]
+CLOUDFLARE_ACCOUNT_ID = { provider = "bitwarden", value = "CLOUDFLARE_ACCOUNT_ID" }
+CLOUDFLARE_API_TOKEN = { provider = "bitwarden", value = "CLOUDFLARE_API_TOKEN" }
+GITHUB_TOKEN = { provider = "bitwarden", value = "GITHUB_TOKEN" }
+XAI_API_KEY = { provider = "bitwarden", value = "XAI_API_KEY" }
