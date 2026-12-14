@@ -1,7 +1,18 @@
-# mon-house: the secrets this repo uses, and only these.
-# fnox resolves them at run time (`fnox exec`, `fnox get`); providers are
-# defined in ~/.config/fnox/config.toml. Values never live in this repo.
+# ── NodeWarden: written by `mise run vault:standardize` (nodewarden repo) ──
+# mon-house's secrets live in NodeWarden, the joeblew999 vault; only their names are here.
+#   provider "shared"  = folder "Shared"  (secrets several projects use)
+#   provider "project" = folder "Projects/mon-house"  (this project's own)
+# Add or change a value: mise run vault:set NAME   (in the nodewarden repo)
+# Commands that need them get them through fnox: fnox exec -- <command>
+# ──────────────────────────────────────────────────────────────────────────
+
 # A secret not listed here is not available to this repo.
+
+[providers.shared]
+# Secrets several projects use: the "Shared" folder in NodeWarden.
+type    = "bitwarden"
+profile = "NodeWarden"
+folder  = "Shared"
 
 [providers.project]
 # This project's own secrets: the "Projects/mon-house" folder in NodeWarden.
