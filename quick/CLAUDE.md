@@ -513,7 +513,7 @@ git fetch --tags
 git checkout agents@<new>          # exact same version
 
 # 3. Re-deploy and smoke-test
-cd ../../cf && mise run 10-deploy
+cd ../../cf && fnox exec -- npm run deploy
 ```
 
 Skipping step 2 is how you start trusting docs that have moved on. Don't.
@@ -560,27 +560,19 @@ mise run login          # authenticate wrangler (opens browser)
 mise run whoami         # verify CF account
 mise run 1-install      # npm deps + build quick-tool (fresh-machine)
 mise run dev            # local dev mode (Vite + miniflare + Container)
-mise run 10-deploy      # full deploy to Cloudflare
-mise run 10b-redeploy   # fast redeploy after wrangler.toml/secret tweaks
-mise run tail           # follow live worker logs
-mise run prove:bindings # verify wrangler.toml bindings via dry-run
+fnox exec -- npm run deploy            # build + full deploy to Cloudflare
+fnox exec -- wrangler deploy           # redeploy the existing build
+fnox exec -- wrangler tail             # follow live worker logs
+fnox exec -- wrangler deploy --dry-run # verify wrangler.toml bindings
 ```
 
 Wrangler is installed via mise: `"npm:wrangler" = "latest"` (requires `node = "lts"`).
 
-### Shared mise tasks
+### Mise tasks
 
-`quick/mise.toml` includes the org-shared library at
-[`joeblew999/.github/mise-tasks`](https://github.com/joeblew999/.github)
-via `[task_config].includes`. That brings in `cf:token-check`,
-`wrangler:tail` / `wrangler:secret-list` / `wrangler:dev` / `wrangler:deploy`,
-`rust:build` / `rust:test` / `rust:wasm-pack`, `prove:bindings`, and the
-`mobile:*` Tauri tasks. Local `mise.toml` only adds the spec pipeline
-(translate, build, watch, themes, fonts) and the deploy orchestrators
-(`1-install`, `6-build`, `10-deploy`, `10b-redeploy`, `dev`, `tail`).
-
-Pinned tag: `v0.7.1`. Bump in `[task_config].includes` to pull in newer
-shared tasks.
+All tasks are defined in `quick/mise.toml`; it includes no shared library.
+Run `mise tasks` to list them. Deploying, tailing logs and checking bindings
+have no task: use the `npm run deploy` and `wrangler` commands above.
 
 ### What runs on CF
 

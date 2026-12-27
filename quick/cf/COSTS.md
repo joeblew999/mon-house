@@ -11,7 +11,7 @@ affect the AI bill.
 - **Plan:** Cloudflare Workers Paid — **$5/month**.
 - **Free Workers AI budget:** **10,000 Neurons / day**, then **$0.011 / 1,000 Neurons**.
 - **Two surfaces burn budget:** `POST /translate` and the `/agents/*` chat WebSocket.
-- **Both are gated by Cloudflare Access** at https://quick-worker.gedw99.workers.dev/ — email-allowlist policy provisioned via `mise run cf:access-setup` (see "Auth gate" below).
+- **Both are gated by Cloudflare Access** at https://quick-worker.gedw99.workers.dev/ — email-allowlist policy (see "Auth gate" below).
 - **Rate limit:** 60 req/min/IP via `RATE_LIMIT` binding (`wrangler.toml`). Defence-in-depth behind CF Access.
 
 ---
@@ -129,27 +129,23 @@ policy. Anonymous traffic is bounced at the edge with a one-time-PIN
 login screen; the Worker code never runs for unauthorised callers, so
 the AI budget is fully protected even if the rate-limit binding fails.
 
-Free for the first 50 users on our plan. Configured via the shared
-mise task `cf:access-setup`, which is idempotent: re-run it to add
-more emails to the allow policy.
+Free for the first 50 users on our plan. It was set up by a
+shared mise task that no longer exists; change it in the Cloudflare
+dashboard, under Zero Trust > Access.
 
 ### Add a new allowed user
 
 1. Append the email to `OPERATOR_EMAIL` (comma-separated) in
    `cf/config/production.env`.
-2. `mise run cf:access-setup` — the task PATCHes the existing policy
-   with the new email; existing sessions are not disrupted.
+2. Add the same email to the allow policy of the `quick-worker` Access app
+   in the Cloudflare dashboard.
 3. Commit the env-file change.
 
-### One-time setup
+### How it was set up
 
-Run `mise run cf:access-setup` from `quick/`. The task reads
-`cf/config/production.env`, ensures an Access App exists for
-`quick-worker.gedw99.workers.dev`, creates an "operator-only" allow
-policy for `OPERATOR_EMAIL`, and writes `CF_ACCESS_TEAM_DOMAIN` +
-`QUICK_WORKER_POLICY_AUD` to the fnox keychain. Requires
-`CLOUDFLARE_API_TOKEN` in fnox with `Access:Edit` +
-`Access:Organizations:Read` + `Account.Settings:Read` scopes.
+An Access App for `quick-worker.gedw99.workers.dev`, with an
+"operator-only" allow policy for the emails in `OPERATOR_EMAIL`. Its
+`CF_ACCESS_TEAM_DOMAIN` and `QUICK_WORKER_POLICY_AUD` were written to fnox.
 
 ### Defence in depth
 
@@ -168,7 +164,7 @@ policy for `OPERATOR_EMAIL`, and writes `CF_ACCESS_TEAM_DOMAIN` +
    `QUICK_CF_MODEL_CHAT`).
 2. Update the row in the table above with the new $/M numbers from
    https://developers.cloudflare.com/workers-ai/models/.
-3. Deploy: `mise run 10-deploy`.
+3. Deploy, from `quick/cf`: `fnox exec -- npm run deploy`.
 4. Note the change in the commit message — "switched default chat
    model to X because Y" — so future-you can grep the history.
 
